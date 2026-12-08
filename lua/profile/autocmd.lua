@@ -122,14 +122,16 @@ local autocmds = {
 local function create(groupname, fn)
   local aug = vim.api.nvim_create_augroup(groupname, {})
   for _, autocmd in ipairs(autocmds) do
-    vim.api.nvim_create_autocmd(autocmd, {
-      desc = "profile.nvim " .. fn,
-      pattern = "*",
-      group = aug,
-      callback = function(args)
-        require("profile")[fn](autocmd, { match = args.match })
-      end,
-    })
+    if vim.fn.exists("##" .. autocmd) == 1 then
+      vim.api.nvim_create_autocmd(autocmd, {
+        desc = "profile.nvim " .. fn,
+        pattern = "*",
+        group = aug,
+        callback = function(args)
+          require("profile")[fn](autocmd, { match = args.match })
+        end,
+      })
+    end
   end
 end
 
